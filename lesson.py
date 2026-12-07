@@ -161,6 +161,80 @@ while True:
 
 # Cevap 1
 
+if __name__ == '__main__':
+    a = int(input())
+    b = int(input())
+    print(a + b)
+    print(a - b)
+    print(a * b)
+
+# Cevap 2
+
+if __name__ == '__main__':
+    n = int(input())
+    arr = map(int, input().split())
+    score = sorted(set(arr))
+    print(score[-2])
 
 
+# Cevap 3
 
+if __name__ == '__main__':
+    n = int(input())
+    for sayi in range(1, n +1):
+        print(sayi,end="")
+
+
+# Cevap 4
+
+if __name__ == '__main__':
+    n = int(input())
+    for sayi in range(1, n +1):
+        print(sayi,end="")
+
+
+# Cevap 5
+
+if __name__ == '__main__':
+    n = int(input())
+    student_marks = {}
+    for _ in range(n):
+        name, *line = input().split()
+        scores = list(map(float, line))
+        student_marks[name] = scores
+    query_name = input()
+    
+    notlar = student_marks[query_name]
+    ortalama = sum(notlar) / len(notlar)
+    print(f"{ortalama:.2f}")
+
+    # Cevap 6
+
+import math
+import os
+import random
+import re
+import sys
+
+
+def rotateLeft(d, arr):
+
+if __name__ == '__main__':
+    fptr = open(os.environ['OUTPUT_PATH'], 'w')
+
+    first_multiple_input = input().rstrip().split()
+
+    n = int(first_multiple_input[0])
+
+    d = int(first_multiple_input[1])
+
+    arr = list(map(int, input().rstrip().split()))
+
+    result = rotateLeft(d, arr)
+
+    fptr.write(' '.join(map(str, result)))
+    fptr.write('\n')
+
+    fptr.close()
+    def rotateLeft(d, arr):
+        
