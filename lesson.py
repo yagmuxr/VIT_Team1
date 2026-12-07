@@ -157,4 +157,10 @@ while True:
     else:
         print("Hatali secim.")
 
+# HeckerRang 
+
+# Cevap 1
+
+
+
 
