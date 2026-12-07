@@ -238,3 +238,4 @@ if __name__ == '__main__':
     fptr.close()
     def rotateLeft(d, arr):
         
+# Merhaba hocam, yukaridaki odevi tek basima tabi ki yapamdim. Bunlar benim ilk kodlarim. Ancak mumkun oldugu kadar mantigini anlamaya calistim. Iyi calismalar dilerim.
