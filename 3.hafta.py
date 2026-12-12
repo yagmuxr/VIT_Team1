@@ -1,6 +1,305 @@
+# 3. hafta odevi (1. takim ile beraber calisildi. Yardim alinarak yapildi.
+
+# 1. Veri Yapilari
+movies = {
+    "Galaxy Quest 2": {
+        "genres": {"Comedy", "Sci-Fi"},
+        "showtimes": [
+            ("20:00", 10.0, 20),
+            ("22:30", 11.5, 12),
+        ],
+        "tickets_sold": 5,
+    }
+}
+
+snacks = {
+    "Popcorn": 5.0,
+    "Cola": 3.0,
+    "Water": 2.0,
+}
+
+customer_history = {}
+
+
+# 2. GORUNTULEME VE ARAMA FONKSIYONLARI
+def show_snacks(snacks_menu):
+    print("\n--- Snack Bar ---")
+    if not snacks_menu:
+        print("Snack menusu bos.")
+        return
+    for item_name, price in snacks_menu.items():
+        print(f"{item_name}: ${price:.2f}")
+
+
+def add_movie(movies_dict, title, genres_set, showtimes_list):
+    clean_title = title.strip()
+    if not clean_title:
+        print("Film adi bos olamaz.")
+        return
+    if not genres_set or not showtimes_list:
+        print("En az bir tur ve bir seans girmelisiniz.")
+        return
+
+    movies_dict[clean_title] = {
+        "genres": set(genres_set),
+        "showtimes": list(showtimes_list),
+        "tickets_sold": 0,
+    }
+    print(f"'{clean_title}' eklendi.")
+
+
+def find_movies_by_genre(movies_dict, target_genre):
+    target_clean = target_genre.strip().lower()
+    if not target_clean:
+        return []
+
+    matches = []
+    for title, movie_info in movies_dict.items():
+        genres_clean = {g.lower() for g in movie_info.get("genres", set())}
+        if target_clean in genres_clean:
+            matches.append(title)
+    return matches
+
+
+def get_available_showtimes(showtimes, needed_tickets=1):
+    if needed_tickets <= 0:
+        return []
+    return list(filter(lambda seat: seat[2] >= needed_tickets, showtimes))
+
+
+# 3. ISLEVSEL HESAPLAMA VE OZYINELEME
+def calculate_snacks_total(snacks_cart, snacks_menu):
+    if not snacks_cart:
+        return 0.0
+    line_totals = list(
+        map(lambda item: snacks_menu.get(item[0], 0.0) * item[1], snacks_cart)
+    )
+    return reduce(lambda acc, total: acc + total, line_totals, 0.0)
+
+
+def apply_tiered_fees(subtotal, rates):
+    if not rates:
+        return subtotal
+    updated_amount = subtotal + (subtotal * rates[0])
+    return apply_tiered_fees(updated_amount, rates[1:])
+
+
+def calculate_order_total(ticket_price, ticket_count, snacks_cart, snacks_menu):
+    if ticket_count < 0:
+        ticket_count = 0
+    ticket_total = ticket_price * ticket_count
+    snacks_total = calculate_snacks_total(snacks_cart, snacks_menu)
+    subtotal = ticket_total + snacks_total
+
+    if subtotal <= 0:
+        return 0.0
+    return apply_tiered_fees(subtotal, [0.05, 0.02, 0.01])
+
+
+# 4. KOLTUK, SATIS, FIS VE GECMIS
+def book_tickets(movies_dict, title, showtime_idx, count):
+    movie = movies_dict.get(title)
+    if not movie:
+        print("Film bulunamadi.")
+        return None
+
+    showtimes = movie.get("showtimes", [])
+    if showtime_idx < 0 or showtime_idx >= len(showtimes):
+        print("Gecersiz seans secimi.")
+        return None
+
+    saat, fiyat, bos_koltuk = showtimes[showtime_idx]
+    if count <= 0 or count > bos_koltuk:
+        print("Gecersiz bilet adedi veya yeterli bos koltuk yok.")
+        return None
+
+    updated = (saat, fiyat, bos_koltuk - count)
+    showtimes[showtime_idx] = updated
+    movie["tickets_sold"] = movie.get("tickets_sold", 0) + count
+    return updated
+
+
+def print_receipt(customer, title, showtime_tuple, ticket_count, snacks_cart, snacks_menu, final_total):
+    saat, fiyat, _ = showtime_tuple
+    ticket_total = fiyat * ticket_count
+
+    print("\n=== SIPARIS OZETI ===")
+    print(f"Musteri : {customer.strip() or 'Misafir'}")
+    print(f"Film    : {title} ({saat})")
+    print(f"Bilet   : {ticket_count} x ${fiyat:.2f} = ${ticket_total:.2f}")
+
+    for item_name, qty in snacks_cart:
+        unit_price = snacks_menu.get(item_name, 0.0)
+        print(f"Urun    : {item_name} x {qty} = ${unit_price * qty:.2f}")
+
+    print(f"Genel Toplam (Ucretler Dahil): ${final_total:.2f}")
+
+
+def record_order(history, customer, title, showtime_str, ticket_count, snacks_cart, final_total):
+    name = customer.strip() or "Misafir"
+    order_record = (
+        title,
+        showtime_str,
+        ticket_count,
+        tuple(snacks_cart),
+        round(final_total, 2),
+    )
+    customer_orders = history.get(name, [])
+    customer_orders.append(order_record)
+    history[name] = customer_orders
+
+
+def show_customer_history(history, customer):
+    name = customer.strip() or "Misafir"
+    orders = history.get(name, [])
+
+    if not orders:
+        print(f"'{name}' icin kayitli gecmis siparis bulunamadi.")
+        return
+
+    print(f"\n=== {name} - GECMIS SIPARISLER ===")
+    for idx, (title, showtime_str, ticket_count, snacks_tuple, total) in enumerate(orders, start=1):
+        print(f"{idx}. {title} ({showtime_str}) | Bilet: {ticket_count} | Toplam: ${total:.2f}")
+        if snacks_tuple:
+            snacks_text = ", ".join(f"{item} x{qty}" for item, qty in snacks_tuple)
+            print(f"   Atistirmaliklar: {snacks_text}")
+
+
+# 5. KONSOL GIRDI VE SIPARIS AKISI
+def read_int(prompt):
+    while True:
+        raw = input(prompt).strip()
+        try:
+            return int(raw)
+        except ValueError:
+            print("Lutfen gecerli bir tam sayi girin.")
+
+
+def handle_order(movies_dict, snacks_menu, history):
+    customer = input("Musteri adi: ").strip() or "Misafir"
+
+    if not movies_dict:
+        print("Sistemde kayitli film yok.")
+        return
+
+    print("\n--- Filmler ---")
+    titles = list(movies_dict.keys())
+    for i, t in enumerate(titles):
+        print(f"{i}. {t}")
+
+    movie_idx = read_int("Film numarasi secin: ")
+    if movie_idx < 0 or movie_idx >= len(titles):
+        print("Gecersiz film secimi.")
+        return
+
+    chosen_title = titles[movie_idx]
+    movie_info = movies_dict.get(chosen_title, {})
+    all_showtimes = movie_info.get("showtimes", [])
+    available = get_available_showtimes(all_showtimes, needed_tickets=1)
+
+    if not available:
+        print("Bu film icin musait seans kalmamis.")
+        return
+
+    print("\n--- Seanslar ---")
+    for i, (saat, fiyat, bos) in enumerate(all_showtimes):
+        print(f"{i}. {saat} | Fiyat: ${fiyat:.2f} | Bos koltuk: {bos}")
+
+    show_idx = read_int("Seans numarasi secin: ")
+    ticket_count = read_int("Kac bilet istiyorsunuz: ")
+
+    updated_showtime = book_tickets(movies_dict, chosen_title, show_idx, ticket_count)
+    if not updated_showtime:
+        return
+
+    snacks_cart = []
+    show_snacks(snacks_menu)
+    while True:
+        snack_name = input("Atistirmalik adi (bitirmek icin Enter): ").strip()
+        if not snack_name:
+            break
+        qty = read_int(f"'{snack_name}' adedi: ")
+        if qty > 0:
+            snacks_cart.append((snack_name, qty))
+        else:
+            print("Adet 0'dan buyuk olmali.")
+
+    _, unit_price, _ = updated_showtime
+    final_total = calculate_order_total(unit_price, ticket_count, snacks_cart, snacks_menu)
+
+    print_receipt(customer, chosen_title, updated_showtime, ticket_count, snacks_cart, snacks_menu, final_total)
+    record_order(history, customer, chosen_title, updated_showtime[0], ticket_count, snacks_cart, final_total)
+
+
+def run_menu():
+    while True:
+        print("\n=== SINEMA REZERVASYON SISTEMI ===")
+        print("1. Snack menusunu goster")
+        print("2. Yeni film ekle")
+        print("3. Ture gore film ara")
+        print("4. Bilet ve atistirmalik siparisi ver")
+        print("5. Musteri gecmisini gor")
+        print("0. Cikis")
+
+        choice = input("Seciminiz: ").strip()
+
+        if choice == "1":
+            show_snacks(snacks)
+        elif choice == "2":
+            title = input("Film adi: ")
+            genre_raw = input("Turler (virgulle ayirin, ornek Sci-Fi,Drama): ")
+            genres_set = {g.strip() for g in genre_raw.split(",") if g.strip()}
+            time_str = input("Seans saati (ornek 18:00): ").strip()
+            price_raw = input("Bilet fiyati (ornek 11.5): ").strip().replace(",", ".")
+            seats = read_int("Bos koltuk sayisi: ")
+            try:
+                price = float(price_raw)
+                add_movie(movies, title, genres_set, [(time_str, price, seats)])
+            except ValueError:
+                print("Gecersiz fiyat girdiniz.")
+        elif choice == "3":
+            target = input("Aranan tur: ")
+            found = find_movies_by_genre(movies, target)
+            print("Bulunan filmler:", found if found else "Eslesen film yok.")
+        elif choice == "4":
+            handle_order(movies, snacks, customer_history)
+        elif choice == "5":
+            customer = input("Musteri adi: ")
+            show_customer_history(customer_history, customer)
+        elif choice == "0":
+            print("Cikis yapiliyor. Iyi gunler!")
+            break
+        else:
+            print("Gecersiz secim. Lutfen 0-5 arasinda bir deger girin.")
+
+
+# 6. UC DURUM TESTLERI VE CALISTIRMA
+def run_edge_case_tests():
+    # 1. 0 bilet testi
+    assert book_tickets(movies, "Galaxy Quest 2", 0, 0) is None
+
+    # 2. Gecersiz seans testi
+    assert book_tickets(movies, "Galaxy Quest 2", 99, 1) is None
+
+    # 3. Bos sepet testi
+    assert calculate_snacks_total([], snacks) == 0.0
+
+    # 4. Menude olmayan urun testi
+    assert calculate_snacks_total([("Nachos", 2)], snacks) == 0.0
+
+    print("Tum uc durum testleri basarili!")
+
+
+if __name__ == "__main__":
+    run_edge_case_tests()
+    run_menu()
+
+
+
+
+
 # def selamlama():
 #     print("Merhaba")
-# selamlama()
 
 # def selamlama(name):
 #     print("Merhaba " + name)
