@@ -30,3 +30,13 @@ def save_library(filepath, books):
 
     with open(filepath, "w", encoding="utf-8") as f:
         json.dump(books, f, indent=2, ensure_ascii=False)
+
+
+def export_to_csv(books, filepath):
+    """Kitapları CSV'ye yazar. (Görev #2)"""
+    pass
+
+
+def import_from_csv(filepath):
+    """CSV'den kitap listesi döndürür. (Görev #2)"""
+    pass
