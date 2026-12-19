@@ -1,5 +1,5 @@
 def add_book(books):
-    """Kitap ekler. (Görev #3)"""
+    """Kitap ekler."""
     title = input("Kitap adı: ")
     author = input("Yazar adı: ")
 
@@ -24,7 +24,7 @@ def add_book(books):
 
 
 def view_books(books):
-    """Kitapları listeler. (Görev #3)"""
+    """Kitapları listeler."""
     if len(books) == 0:
         print("Kütüphane boş")
     else:
