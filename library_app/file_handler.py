@@ -9,7 +9,7 @@ def load_library(filepath):
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             data = json.load(f)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, UnicodeDecodeError):
         print("Uyarı: Kütüphane dosyası bozuk. Boş liste döndürülüyor.")
         return []
     except OSError as exc:
