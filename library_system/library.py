@@ -14,32 +14,52 @@ class Library:
 
     def __init__(self, name):
         """name ayarla; books ve users boş liste olsun."""
-        pass
+        self.name = name
+        self.books = []
+        self.users = []
 
     def add_book(self, book):
         """Kitabı books listesine ekle."""
-        pass
+        self.books.append(book)
 
     def add_user(self, user):
         """Aynı isimde kullanıcı yoksa ekle ve True döndür, varsa False."""
-        pass
+        if self.find_user(user.name):
+            print("Bu kullanıcı adı alınmış.")
+            return False
+        self.users.append(user)
+        return True
 
     def show_all_books(self):
         """Tüm kitapları numaralı olarak yazdır (boşsa mesaj ver)."""
-        pass
+        if not self.books:
+            print("Kütüphane boş.")
+            return
+        for i, book in enumerate(self.books, start=1):
+            print(f"{i}.", end=" ")
+            book.show_info()
 
     def login(self, name, password):
         """Ad ve şifre eşleşen User nesnesini döndür, yoksa None."""
-        pass
+        user = self.find_user(name)
+        if user and user.password == password:
+            return user
+        return None
 
     def find_book(self, title):
         """Başlığa göre kitabı döndür (büyük/küçük harf duyarsız), yoksa None."""
-        pass
+        for book in self.books:
+            if book.title.lower() == title.lower():
+                return book
+        return None
 
     def find_user(self, name):
         """Ada göre kullanıcıyı döndür, yoksa None."""
-        pass
-
+        for user in self.users:
+            if user.name == name:
+                return user
+        return None
+    
     # ---- Görev: OOP 6, #19 ----
 
     def save(self, file):
