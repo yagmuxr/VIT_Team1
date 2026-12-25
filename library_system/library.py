@@ -44,8 +44,37 @@ class Library:
 
     def save(self, file):
         """Tüm kitapları ve kullanıcıları JSON dosyasına kaydet."""
-        pass
+        data = {"name": self.name, "books": [b.to_dict() for b in self.books], "users": [u.to_dict() for u in self.users]}
+        folder = os.path.dirname(file)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        with open(file, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
 
     def load(self, file):
         """JSON dosyasından verileri yükle ve kitap-kullanıcı ilişkilerini geri kur."""
-        pass
+        if not os.path.exists(file):
+            return
+        try:
+            with open(file, encoding="utf-8") as f:
+                data = json.load(f)
+        except json.JSONDecodeError:
+            print("Kayıt dosyası bozuk, boş kütüphaneyle başlanıyor.")
+            return
+        for u in data.get("users", []):
+            self.add_user(User(u["name"], u["password"]))
+        for b in data.get("books", []):
+            t = b.get("type")
+            if t == "Novel":
+                book = Novel(b["title"], b["author"], b["publication_year"], b["genre"])
+            elif t == "Magazine":
+                book = Magazine(b["title"], b["author"], b["publication_year"], b["issue"])
+            else:
+                book = Book(b["title"], b["author"], b["publication_year"])
+            self.add_book(book)
+            if b.get("borrowed_by"):
+                user = self.find_user(b["borrowed_by"])
+                if user:
+                    book.is_borrowed = True
+                    book.borrowed_by = user
+                    user.borrowed_books.append(book)
