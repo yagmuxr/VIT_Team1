@@ -40,32 +40,35 @@ class Book:
 
 
 class Novel(Book):
-    """Roman: Book + genre. (Görev: OOP 3, #16)"""
 
-    def __init__(self, title, author, publication_year, genre, is_borrowed=False, borrowed_by=None):
-        """super().__init__(...) çağır, sonra genre'yi ayarla."""
-        pass
+    def __init__(self, title, author, publication_year, genre,
+                 is_borrowed=False, borrowed_by=None):
+        super().__init__(title, author, publication_year,
+                         is_borrowed, borrowed_by)
+        self.genre = genre
 
     def show_info(self):
-        """super().show_info() + tür bilgisi."""
-        pass
+        super().show_info()
+        print(f"   Tür: {self.genre}")
 
     def to_dict(self):
-        """super().to_dict() + "type": "Novel" ve "genre"."""
-        pass
-
+        d = super().to_dict()
+        d["type"] = "Novel"
+        d["genre"] = self.genre
+        return d
 
 class Magazine(Book):
-    """Dergi: Book + issue. (Görev: OOP 3, #16)"""
 
     def __init__(self, title, author, publication_year, issue, is_borrowed=False, borrowed_by=None):
-        """super().__init__(...) çağır, sonra issue'yu ayarla."""
-        pass
+        super().__init__(title, author, publication_year, is_borrowed, borrowed_by)
+        self.issue = issue
 
     def show_info(self):
-        """super().show_info() + sayı bilgisi."""
-        pass
+        super().show_info()
+        print(f"   Sayı: {self.issue}")
 
     def to_dict(self):
-        """super().to_dict() + "type": "Magazine" ve "issue"."""
-        pass
+        d = super().to_dict()
+        d["type"] = "Magazine"
+        d["issue"] = self.issue
+        return d
