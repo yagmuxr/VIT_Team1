@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ApplicationsForm</class>
+ <widget class="QWidget" name="ApplicationsForm">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>800</width><height>520</height></rect></property>
+  <property name="windowTitle"><string>Applications</string></property>
+  <property name="styleSheet"><string notr="true">background-color: #F5F1EA;</string></property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string>Başvurular</string></property><property name="alignment"><set>Qt::AlignCenter</set></property></widget></item>
+   <item><widget class="QListWidget" name="applicationsList"/></item>
+   <item><widget class="QPushButton" name="backButton"><property name="text"><string>Tercihlere Dön</string></property></widget></item>
+  </layout>
+ </widget>
+ <resources/><connections/>
+</ui>
